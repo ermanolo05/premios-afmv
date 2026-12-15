@@ -10,15 +10,15 @@ create table if not exists public.afmv_finalists(category_index integer not null
 insert into public.afmv_finalists(category_index,nominee) values
 (0,'Álvaro'),(0,'Joserra'),(0,'Alejandro'),
 (1,'Joserra'),(1,'Álvaro'),(1,'Marcos H'),
-(2,'Joserra'),(2,'Álvaro'),(2,'Marcos H'),(2,'Manu'),
-(3,'Álvaro'),(3,'Joserra'),(3,'Marcos H'),(3,'Manu'),
+(2,'Joserra'),(2,'Álvaro'),(2,'Marcos H'),(2,'Manu G'),
+(3,'Álvaro'),(3,'Joserra'),(3,'Marcos H'),(3,'Manu G'),
 (4,'Álvaro'),(4,'Marcos H'),(4,'Joserra'),
 (5,'Yiyerus'),(5,'Jorge'),(5,'Marcos H'),
-(6,'Álvaro'),(6,'Manu'),(6,'Joserra'),
+(6,'Álvaro'),(6,'Manu G'),(6,'Joserra'),
 (7,'Álvaro'),(7,'Marcos H'),(7,'Jorge'),
-(8,'Manu'),(8,'Jorge'),(8,'Álvaro'),(8,'Marcos H'),(8,'Joserra'),
-(9,'Marcos H'),(9,'Álvaro'),(9,'Joserra'),(9,'Manu'),
-(10,'Marcos H + Joserra'),(10,'Manu + Marcos H'),(10,'Álvaro + Marcos H'),(10,'Jorge + Yiyerus')
+(8,'Manu G'),(8,'Jorge'),(8,'Álvaro'),(8,'Marcos H'),(8,'Joserra'),
+(9,'Marcos H'),(9,'Álvaro'),(9,'Joserra'),(9,'Manu G'),
+(10,'Marcos H + Joserra'),(10,'Manu G + Marcos H'),(10,'Álvaro + Marcos H'),(10,'Jorge + Yiyerus')
 on conflict do nothing;
 alter table public.afmv_participants enable row level security;
 alter table public.afmv_submissions enable row level security;
@@ -42,7 +42,7 @@ begin
  for v_item in select * from jsonb_array_elements(p_ballot) loop
   v_category:=(v_item->>'category_index')::integer; v_nominee:=v_item->>'nominee';
   if v_category<0 or v_category>10 then raise exception 'invalid_category'; end if;
-  if v_nominee=v_participant.display_name then raise exception 'self_vote_not_allowed'; end if;
+  if position(v_participant.display_name in v_nominee)>0 then raise exception 'self_vote_not_allowed'; end if;
   if not exists(select 1 from public.afmv_finalists where category_index=v_category and nominee=v_nominee) then raise exception 'invalid_nominee'; end if;
  end loop;
  insert into public.afmv_submissions(participant_id) values(v_participant.id);
