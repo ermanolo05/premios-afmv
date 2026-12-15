@@ -1,8 +1,10 @@
 -- PREMIOS AFMV · esquema actualizado para 11 categorías y finalistas preseleccionados.
 create extension if not exists pgcrypto with schema extensions;
 create table if not exists public.afmv_participants(id text primary key,display_name text not null unique,voter_code_hash text not null unique,active boolean not null default true);
-create table if not exists public.afmv_submissions(participant_id text primary key references public.afmv_participants(id));
-create table if not exists public.afmv_votes(id bigint generated always as identity primary key,category_index integer not null,nominee text not null);
+create table if not exists public.afmv_submissions(participant_id text primary key references public.afmv_participants(id),is_test boolean not null default false);
+alter table public.afmv_submissions add column if not exists is_test boolean not null default false;
+create table if not exists public.afmv_votes(id bigint generated always as identity primary key,category_index integer not null,nominee text not null,is_test boolean not null default false);
+alter table public.afmv_votes add column if not exists is_test boolean not null default false;
 alter table public.afmv_votes drop constraint if exists afmv_votes_category_index_check;
 alter table public.afmv_votes add constraint afmv_votes_category_index_check check(category_index between 0 and 10);
 create table if not exists public.afmv_settings(setting_key text primary key,setting_value text not null);
@@ -45,8 +47,8 @@ begin
   if position(v_participant.display_name in v_nominee)>0 then raise exception 'self_vote_not_allowed'; end if;
   if not exists(select 1 from public.afmv_finalists where category_index=v_category and nominee=v_nominee) then raise exception 'invalid_nominee'; end if;
  end loop;
- insert into public.afmv_submissions(participant_id) values(v_participant.id);
- insert into public.afmv_votes(category_index,nominee) select (x->>'category_index')::integer,x->>'nominee' from jsonb_array_elements(p_ballot) x;
+ insert into public.afmv_submissions(participant_id,is_test) values(v_participant.id,v_participant.id='test-afmv-2026');
+ insert into public.afmv_votes(category_index,nominee,is_test) select (x->>'category_index')::integer,x->>'nominee',v_participant.id='test-afmv-2026' from jsonb_array_elements(p_ballot) x;
 end; $$;
 revoke all on function public.cast_afmv_ballot(text,text,jsonb) from public;
 grant execute on function public.cast_afmv_ballot(text,text,jsonb) to anon,authenticated;
@@ -57,10 +59,10 @@ declare v_hash text; v_results jsonb; v_submissions integer; v_participants inte
 begin
  v_hash:=(select setting_value from public.afmv_settings where setting_key='admin_key_hash');
  if v_hash is null or encode(extensions.digest(p_admin_key,'sha256'),'hex')<>v_hash then return jsonb_build_object('ok',false); end if;
- select count(*) into v_submissions from public.afmv_submissions;
+ select count(*) into v_submissions from public.afmv_submissions where is_test=false;
  select count(*) into v_participants from public.afmv_participants where active=true;
  select coalesce(setting_value,'false')='true' into v_open from public.afmv_settings where setting_key='voting_open';
- select coalesce(jsonb_agg(jsonb_build_object('category_index',category_index,'nominee',nominee,'votes',votes) order by category_index,votes desc,nominee),'[]'::jsonb) into v_results from (select category_index,nominee,count(*)::integer votes from public.afmv_votes group by category_index,nominee) s;
+ select coalesce(jsonb_agg(jsonb_build_object('category_index',category_index,'nominee',nominee,'votes',votes) order by category_index,votes desc,nominee),'[]'::jsonb) into v_results from (select category_index,nominee,count(*)::integer votes from public.afmv_votes where is_test=false group by category_index,nominee) s;
  return jsonb_build_object('ok',true,'submissions',v_submissions,'participants',v_participants,'voting_open',coalesce(v_open,false),'results',v_results);
 end; $$;
 revoke all on function public.afmv_admin_dashboard(text) from public;
