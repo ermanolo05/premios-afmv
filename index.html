@@ -26,7 +26,6 @@ const categories=[
 ['Premio Kevin De Bruyne','Al cerebro del grupo: visión, asistencia y capacidad para poner cada plan en marcha.'],
 ['Ludópata del año','Para quien convierte cualquier partido en una oportunidad de hacer una combinada.'],
 ['Dupla del Año','Elige a dos integrantes que juntos formen una pareja inseparable.'],
-['MVP del año','El premio grande: el más completo, decisivo e imprescindible del grupo.'],
 ['Premio al más impuntual','Para quien llega tarde hasta cuando sale con tiempo.'],
 ['Premio a la casa más putera del año','A la casa que se ha convertido en sede oficial de los mejores (y peores) planes del grupo.'],
 ['Premio al mes más prime y después desaparece','Para quien tuvo un mes legendario y luego se esfumó del mapa.'],
@@ -36,6 +35,7 @@ const categories=[
 ['Premio al desarrollo de personaje por una ruptura','Para quien salió de una ruptura convertido en una persona completamente distinta.'],
 ['Premio al fanático del año','A quien lleva su pasión por algo a niveles que preocupan ligeramente.'],
 ['Premio al espantacoños','Para quien tiene un talento especial para espantar cualquier posibilidad de ligue.']
+['MVP del año','El premio grande: el más completo, decisivo e imprescindible del grupo.'],
 ];
 const eligiblePeople=people.filter(p=>p!=='Usuario de prueba');
 let db=null,adminKey='',adminData=null,step=0,choices=categories.map((c,i)=>i===9?[]:'');
