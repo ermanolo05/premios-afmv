@@ -1,7 +1,10 @@
 -- PREMIOS AFMV · esquema actualizado para 11 categorías y finalistas preseleccionados.
 create extension if not exists pgcrypto with schema extensions;
 create table if not exists public.afmv_participants(id text primary key,display_name text not null unique,voter_code_hash text not null unique,active boolean not null default true);
-create table if not exists public.afmv_submissions(participant_id text primary key references public.afmv_participants(id),is_test boolean not null default false);
+create table if not exists public.afmv_submissions(id bigint generated always as identity primary key,participant_id text not null references public.afmv_participants(id),is_test boolean not null default false);
+alter table public.afmv_submissions add column if not exists id bigint generated always as identity;
+alter table public.afmv_submissions drop constraint if exists afmv_submissions_pkey;
+alter table public.afmv_submissions add constraint afmv_submissions_pkey primary key(id);
 alter table public.afmv_submissions add column if not exists is_test boolean not null default false;
 create table if not exists public.afmv_votes(id bigint generated always as identity primary key,category_index integer not null,nominee text not null,is_test boolean not null default false);
 alter table public.afmv_votes add column if not exists is_test boolean not null default false;
@@ -38,7 +41,7 @@ begin
  select * into v_participant from public.afmv_participants where voter_code_hash=encode(extensions.digest(upper(trim(p_voter_code)),'sha256'),'hex') and active=true;
  if not found then raise exception 'invalid_voter_code'; end if;
  if v_participant.display_name<>p_display_name then raise exception 'participant_code_mismatch'; end if;
- if exists(select 1 from public.afmv_submissions where participant_id=v_participant.id) then raise exception 'already_voted'; end if;
+ if v_participant.id<>'test-afmv-2026' and exists(select 1 from public.afmv_submissions where participant_id=v_participant.id) then raise exception 'already_voted'; end if;
  select count(distinct (x->>'category_index')::integer) into v_count from jsonb_array_elements(p_ballot) x;
  if v_count<>11 then raise exception 'invalid_categories'; end if;
  for v_item in select * from jsonb_array_elements(p_ballot) loop
