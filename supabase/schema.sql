@@ -13,17 +13,17 @@ alter table public.afmv_votes add constraint afmv_votes_category_index_check che
 create table if not exists public.afmv_settings(setting_key text primary key,setting_value text not null);
 create table if not exists public.afmv_finalists(category_index integer not null check(category_index between 0 and 10),nominee text not null,primary key(category_index,nominee));
 insert into public.afmv_finalists(category_index,nominee) values
-(0,'Álvaro'),(0,'Joserra'),(0,'Alejandro'),
-(1,'Joserra'),(1,'Álvaro'),(1,'Marcos H'),
-(2,'Joserra'),(2,'Álvaro'),(2,'Marcos H'),(2,'Manu G'),
-(3,'Álvaro'),(3,'Joserra'),(3,'Marcos H'),(3,'Manu G'),
-(4,'Álvaro'),(4,'Marcos H'),(4,'Joserra'),
-(5,'Yiyerus'),(5,'Jorge'),(5,'Marcos H'),
-(6,'Álvaro'),(6,'Manu G'),(6,'Joserra'),
-(7,'Álvaro'),(7,'Marcos H'),(7,'Jorge'),
-(8,'Manu G'),(8,'Jorge'),(8,'Álvaro'),(8,'Marcos H'),(8,'Joserra'),
-(9,'Marcos H'),(9,'Álvaro'),(9,'Joserra'),(9,'Manu G'),
-(10,'Marcos H + Joserra'),(10,'Manu G + Marcos H'),(10,'Álvaro + Marcos H'),(10,'Jorge + Yiyerus')
+(0,'Alejandro'),(0,'Álvaro'),(0,'Joserra'),
+(1,'Álvaro'),(1,'Joserra'),(1,'Marcos H'),
+(2,'Álvaro'),(2,'Joserra'),(2,'Manolo'),(2,'Marcos H'),
+(3,'Álvaro'),(3,'Joserra'),(3,'Manolo'),(3,'Marcos H'),
+(4,'Álvaro'),(4,'Joserra'),(4,'Marcos E'),(4,'Marcos H'),
+(5,'Álvaro'),(5,'Joserra'),(5,'Marcos H'),
+(6,'Álvaro'),(6,'Manolo'),(6,'Marcos H'),
+(7,'Álvaro'),(7,'Jorge'),(7,'Marcos H'),
+(8,'Álvaro'),(8,'Jorge'),(8,'Joserra'),(8,'Manolo'),(8,'Marcos H'),
+(9,'Marcos E + Joserra'),(9,'Manolo + Marcos H'),(9,'Joserra + Álvaro'),(9,'Marcos E + Yiyerus'),
+(10,'Álvaro'),(10,'Joserra'),(10,'Manolo'),(10,'Marcos H')
 on conflict do nothing;
 alter table public.afmv_participants enable row level security;
 alter table public.afmv_submissions enable row level security;
